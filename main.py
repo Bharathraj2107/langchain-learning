@@ -21,35 +21,63 @@
 
 # __day-2_________________
 
+# from dotenv import load_dotenv
+
+# from langchain_openrouter import ChatOpenRouter
+# from langchain_core.messages import SystemMessage, HumanMessage
+
+# # Load environment variables
+# load_dotenv()
+
+# # Initialize the chat model
+# llm = ChatOpenRouter(
+#     model="openrouter/free",
+#     temperature=1.0
+# )
+
+# # Create messages
+# messages = [
+#     SystemMessage(
+#         content="You are a Python tutor. Explain concepts in simple words."
+#     ),
+
+#     HumanMessage(
+#         content="What is a Python decorator?"
+#     )
+# ]
+
+# # Send messages to the model
+# response = llm.invoke(messages)
+
+# # Print the response
+
+# print(type(response))
+# print(response.content)
+# _______day-3__________________(model parameters in langchain)
+
 from dotenv import load_dotenv
-
 from langchain_openrouter import ChatOpenRouter
-from langchain_core.messages import SystemMessage, HumanMessage
 
-# Load environment variables
 load_dotenv()
 
-# Initialize the chat model
+# Configure the model
 llm = ChatOpenRouter(
     model="openrouter/free",
-    temperature=1.0
+    temperature=0.9,
+    max_tokens=300
 )
 
-# Create messages
-messages = [
-    SystemMessage(
-        content="You are a Python tutor. Explain concepts in simple words."
-    ),
+# Ask a question
+response = llm.invoke(
+    "Explain Artificial Intelligence in simple words."
+)
 
-    HumanMessage(
-        content="What is a Python decorator?"
-    )
-]
-
-# Send messages to the model
-response = llm.invoke(messages)
-
-# Print the response
-
-print(type(response))
+print("Generated Response:")
 print(response.content)
+
+print("\nResponse Type:")
+print(type(response))
+
+print("\nUsage Metadata:")
+print(response.usage_metadata)
+
