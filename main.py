@@ -55,29 +55,100 @@
 # print(response.content)
 # _______day-3__________________(model parameters in langchain)
 
+# from dotenv import load_dotenv
+# from langchain_openrouter import ChatOpenRouter
+
+# load_dotenv()
+
+# # Configure the model
+# llm = ChatOpenRouter(
+#     model="openrouter/free",
+#     temperature=0.9,
+#     max_tokens=300
+# )
+
+# # Ask a question
+# response = llm.invoke(
+#     "Explain Artificial Intelligence in simple words."
+# )
+
+# print("Generated Response:")
+# print(response.content)
+
+# print("\nResponse Type:")
+# print(type(response))
+
+# print("\nUsage Metadata:")
+# print(response.usage_metadata)
+
+#day-4 Prompt Engineering with LangChain.
+
+# from dotenv import load_dotenv
+
+# from langchain_openrouter import ChatOpenRouter
+# from langchain_core.prompts import PromptTemplate
+
+# load_dotenv()
+
+# # Step 1: Initialize the model
+# llm = ChatOpenRouter(
+#     model="openrouter/free",
+#     temperature=0.3
+# )
+
+# # Step 2: Create a prompt template
+# prompt = PromptTemplate.from_template(
+#     "Explain {topic} in simple words with one practical example."
+# )
+
+# # Step 3: Insert a value into the template
+# final_prompt = prompt.format(
+#     topic="Python decorators"
+# )
+
+# print("Generated Prompt:")
+# print(final_prompt)
+
+# # Step 4: Send the formatted prompt to the LLM
+# response = llm.invoke(final_prompt)
+
+# print("\nLLM Response:")
+# print(response.content)
+
+#Chat prompt template
+
 from dotenv import load_dotenv
+
 from langchain_openrouter import ChatOpenRouter
+from langchain_core.prompts import ChatPromptTemplate
 
 load_dotenv()
 
-# Configure the model
+# Step 1: Initialize the model
 llm = ChatOpenRouter(
     model="openrouter/free",
-    temperature=0.9,
-    max_tokens=300
+    temperature=0.3
 )
 
-# Ask a question
-response = llm.invoke(
-    "Explain Artificial Intelligence in simple words."
+# Step 2: Create a chat prompt template
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are an experienced {role} developer. Explain concepts simply."),
+    ("human", "Explain {topic} with a practical example.")
+])
+
+# Step 3: Insert values into the template
+messages = prompt.format_messages(
+    role="Python",
+    topic="Decorators"
 )
 
-print("Generated Response:")
+# Step 4: Display the generated messages
+print("Formatted Messages:")
+for message in messages:
+    print(message)
+
+# Step 5: Send messages to the LLM
+response = llm.invoke(messages)
+
+print("\nAI Response:")
 print(response.content)
-
-print("\nResponse Type:")
-print(type(response))
-
-print("\nUsage Metadata:")
-print(response.usage_metadata)
-
