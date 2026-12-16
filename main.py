@@ -263,65 +263,182 @@
 #practical to Modify the program to create a simple job description classifier
 
 
-from dotenv import load_dotenv
+# from dotenv import load_dotenv
+
+# from langchain_openrouter import ChatOpenRouter
+# from langchain_core.prompts import (
+#     PromptTemplate,
+#     FewShotPromptTemplate
+# )
+
+# load_dotenv()
+
+# # Step 1: Initialize the LLM
+# llm = ChatOpenRouter(
+#     model="openrouter/free",
+#     temperature=0
+# )
+
+# # Step 2: Define examples
+# examples = [
+#     {
+#         "Job_description": "React, CSS, JavaScript",
+#         "Category": "Frontend Developer"
+#     },
+#     {
+#        "Job_description": "Django, FastAPI, PostgreSQL",
+#         "Category": "Backend Developer"
+#     },
+#     {
+#        "Job_description": "React, Python, REST APIs",
+#         "Category": "Full Stack Developer"
+#     }
+# ]
+
+# # Step 3: Create a template for each example
+# example_prompt = PromptTemplate.from_template(
+#     "Job_description: {Job_description}\n Category: {Category}"
+# )
+
+# # Step 4: Create the few-shot prompt
+# few_shot_prompt = FewShotPromptTemplate(
+#     examples=examples,
+#     example_prompt=example_prompt,
+#     prefix=(
+#         "Classify the job description into one of these categories: "
+#         "Frontend Developer, Backend Developer, or Full Stack Developer."
+#     ),
+#     suffix="Job_description: {input}\n Category:",
+#     input_variables=["input"]
+# )
+
+# # Step 5: Format the prompt
+# final_prompt = few_shot_prompt.format(
+#   input="Looking for a developer with React, Django, REST API and MySQL experience."
+# )
+
+# print("Generated Prompt:")
+# print(final_prompt)
+
+# # Step 6: Send prompt to the LLM
+# response = llm.invoke(final_prompt)
+
+# print("\nAI Classification:")
+# print(response.content)
+
+#StrOutputParser converts an LLM response (AIMessage) into a plain Python string (str).
+
+# from langchain_openrouter import ChatOpenRouter
+# from langchain_core.output_parsers import StrOutputParser
+# from langchain_core.prompts import ChatPromptTemplate
+# from dotenv import load_dotenv
+
+# load_dotenv()
+
+# # Step 1: Initialize the LLM
+# llm = ChatOpenRouter(
+#     model="openrouter/free",
+#     temperature=0.3
+# )
+
+# # Step 2: Create a prompt
+# prompt = ChatPromptTemplate.from_messages([
+#     ("system", "You are a Python programming tutor."),
+#     ("human", "Explain {topic} in simple words with one example.")
+# ])
+
+# # Step 3: Generate messages
+# messages = prompt.format_messages(
+#     topic="Python decorators"
+# )
+
+# # Step 4: Get the LLM response
+# response = llm.invoke(messages)
+
+# print("Before parsing:")
+# print(type(response))
+
+# # Step 5: Initialize the output parser
+# parser = StrOutputParser()
+
+# # Step 6: Convert AIMessage into a string
+# result = parser.invoke(response)
+
+# print("\nAfter parsing:")
+# print(type(result))
+
+# print("\nFinal Output:")
+# print(result)
+
+#JsonOutputParser is a LangChain output parser that helps parse JSON-formatted model responses into Python dictionaries or other JSON-compatible structures.
 
 from langchain_openrouter import ChatOpenRouter
-from langchain_core.prompts import (
-    PromptTemplate,
-    FewShotPromptTemplate
-)
+from langchain_core.output_parsers import JsonOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from dotenv import load_dotenv
 
 load_dotenv()
 
 # Step 1: Initialize the LLM
 llm = ChatOpenRouter(
     model="openrouter/free",
-    temperature=0
+    temperature=0.1
 )
 
-# Step 2: Define examples
-examples = [
-    {
-        "Job_description": "React, CSS, JavaScript",
-        "Category": "Frontend Developer"
-    },
-    {
-       "Job_description": "Django, FastAPI, PostgreSQL",
-        "Category": "Backend Developer"
-    },
-    {
-       "Job_description": "React, Python, REST APIs",
-        "Category": "Full Stack Developer"
-    }
-]
+# Step 2: Initialize the JSON parser
+parser = JsonOutputParser()
 
-# Step 3: Create a template for each example
-example_prompt = PromptTemplate.from_template(
-    "Job_description: {Job_description}\n Category: {Category}"
-)
-
-# Step 4: Create the few-shot prompt
-few_shot_prompt = FewShotPromptTemplate(
-    examples=examples,
-    example_prompt=example_prompt,
-    prefix=(
-        "Classify the job description into one of these categories: "
-        "Frontend Developer, Backend Developer, or Full Stack Developer."
+# Step 3: Create the prompt
+prompt = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        "You are a job classification assistant. "
+        "Return only valid JSON without Markdown code fences."
     ),
-    suffix="Job_description: {input}\n Category:",
-    input_variables=["input"]
+    (
+        "human",
+        """Analyze this job description:
+
+        {job_description}
+
+        Return a JSON object with these fields:
+        - category
+        - technologies
+        - reason
+
+        {format_instructions}
+        """
+    )
+])
+
+# Step 4: Get formatting instructions from parser
+format_instructions = parser.get_format_instructions()
+
+# Step 5: Generate the final messages
+messages = prompt.format_messages(
+    job_description=(
+        "Looking for a developer with React, Python, "
+        "Django, REST APIs and MySQL experience."
+    ),
+    format_instructions=format_instructions
 )
 
-# Step 5: Format the prompt
-final_prompt = few_shot_prompt.format(
-  input="Looking for a developer with React, Django, REST API and MySQL experience."
-)
+# Step 6: Get response from LLM
+response = llm.invoke(messages)
 
-print("Generated Prompt:")
-print(final_prompt)
+print("Before parsing:")
+print(type(response))
 
-# Step 6: Send prompt to the LLM
-response = llm.invoke(final_prompt)
+# Step 7: Parse the response
+result = parser.invoke(response)
 
-print("\nAI Classification:")
-print(response.content)
+print("\nAfter parsing:")
+print(type(result))
+
+print("\nComplete JSON result:")
+print(result)
+
+# Step 8: Access individual fields
+print("\nCategory:", result["category"])
+print("Technologies:", result["technologies"])
+print("Reason:", result["reason"])
