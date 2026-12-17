@@ -372,73 +372,306 @@
 
 #JsonOutputParser is a LangChain output parser that helps parse JSON-formatted model responses into Python dictionaries or other JSON-compatible structures.
 
-from langchain_openrouter import ChatOpenRouter
-from langchain_core.output_parsers import JsonOutputParser
-from langchain_core.prompts import ChatPromptTemplate
+# from langchain_openrouter import ChatOpenRouter
+# from langchain_core.output_parsers import JsonOutputParser
+# from langchain_core.prompts import ChatPromptTemplate
+# from dotenv import load_dotenv
+
+# load_dotenv()
+
+# # Step 1: Initialize the LLM
+# llm = ChatOpenRouter(
+#     model="openrouter/free",
+#     temperature=0.1
+# )
+
+# # Step 2: Initialize the JSON parser
+# parser = JsonOutputParser()
+
+# # Step 3: Create the prompt
+# prompt = ChatPromptTemplate.from_messages([
+#     (
+#         "system",
+#         "You are a job classification assistant. "
+#         "Return only valid JSON without Markdown code fences."
+#     ),
+#     (
+#         "human",
+#         """Analyze this job description:
+
+#         {job_description}
+
+#         Return a JSON object with these fields:
+#         - category
+#         - technologies
+#         - reason
+
+#         {format_instructions}
+#         """
+#     )
+# ])
+
+# # Step 4: Get formatting instructions from parser
+# format_instructions = parser.get_format_instructions()
+
+# # Step 5: Generate the final messages
+# messages = prompt.format_messages(
+#     job_description=(
+#         "Looking for a developer with React, Python, "
+#         "Django, REST APIs and MySQL experience."
+#     ),
+#     format_instructions=format_instructions
+# )
+
+# # Step 6: Get response from LLM
+# response = llm.invoke(messages)
+
+# print("Before parsing:")
+# print(type(response))
+
+# # Step 7: Parse the response
+# result = parser.invoke(response)
+
+# print("\nAfter parsing:")
+# print(type(result))
+
+# print("\nComplete JSON result:")
+# print(result)
+
+# # Step 8: Access individual fields
+# print("\nCategory:", result["category"])
+# print("Technologies:", result["technologies"])
+# print("Reason:", result["reason"])
+
+# Pydantic is a Python library used for data validation and parsing using Python type annotations.
+
+# from langchain_openrouter import ChatOpenRouter
+# from langchain_core.prompts import ChatPromptTemplate
+# from langchain_core.output_parsers import PydanticOutputParser
+# from pydantic import BaseModel, Field
+# from dotenv import load_dotenv
+
+# load_dotenv()
+
+# # Step 1: Define the expected output structure
+# class JobDetails(BaseModel):
+#     category: str = Field(description="Job role category")
+#     experience: int = Field(description="Required years of experience")
+#     technologies: list[str] = Field(
+#         description="Technologies required for the job"
+#     )
+
+# # Step 2: Initialize the LLM
+# llm = ChatOpenRouter(
+#     model="openrouter/free",
+#     temperature=0.1
+# )
+
+# # Step 3: Initialize the parser
+# parser = PydanticOutputParser(
+#     pydantic_object=JobDetails
+# )
+
+# # Step 4: Create the prompt
+# prompt = ChatPromptTemplate.from_messages([
+#     (
+#         "system",
+#         "You are a job description analysis assistant. "
+#         "Return accurate information based on the given description."
+#     ),
+#     (
+#         "human",
+#         """Analyze this job description:
+
+#         {job_description}
+
+#         {format_instructions}
+#         """
+#     )
+# ])
+
+# # Step 5: Get formatting instructions
+# format_instructions = parser.get_format_instructions()
+
+# # Step 6: Generate messages
+# messages = prompt.format_messages(
+#     job_description="""
+#     We need a Python backend developer with 2 years of experience.
+#     The candidate should know FastAPI, PostgreSQL, Docker
+#     and REST API development.
+#     """,
+#     format_instructions=format_instructions
+# )
+
+# # Step 7: Get LLM response
+# response = llm.invoke(messages)
+
+# print("Before parsing:")
+# print(type(response))
+
+# # Step 8: Parse and validate the response
+# result = parser.invoke(response)
+
+# print("\nAfter parsing:")
+# print(type(result))
+
+# print("\nValidated result:")
+# print(result)
+
+# # Step 9: Access individual fields
+# print("\nCategory:", result.category)
+# print("Experience:", result.experience)
+# print("Technologies:", result.technologies)
+
+#It allows you to combine different LangChain components into reusable processing pipelines called chains.
+
+# from langchain_openrouter import ChatOpenRouter
+# from langchain_core.prompts import ChatPromptTemplate
+# from langchain_core.output_parsers import StrOutputParser
+# from dotenv import load_dotenv
+
+# load_dotenv()
+
+# # Step 1: Initialize the LLM
+# llm = ChatOpenRouter(
+#     model="openrouter/free",
+#     temperature=0.3
+# )
+
+# # Step 2: Create a prompt template
+# prompt = ChatPromptTemplate.from_messages([
+#     ("system", "You are an experienced Python developer."),
+#     ("human", "Explain {topic} in simple words with one example.")
+# ])
+
+# # Step 3: Initialize the output parser
+# parser = StrOutputParser()
+
+# # Step 4: Create an LCEL chain
+# chain = prompt | llm | parser
+
+# # Step 5: Execute the chain
+# result = chain.invoke({
+#     "topic": "REST API development using FastAPI"
+# })
+# result=str(result)
+
+# # Step 6: Display the result
+# print("Output type:", type(result))
+# print("\nFinal response:")
+# print(result)
+
+#RunnableSequence is the mechanism that executes these components sequentially.invoke,batch,stream,ainvoke.
+
+# from langchain_openrouter import ChatOpenRouter
+# from langchain_core.prompts import ChatPromptTemplate
+# from langchain_core.output_parsers import StrOutputParser
+# from dotenv import load_dotenv
+
+# load_dotenv()
+
+# # Step 1: Initialize the LLM
+# llm = ChatOpenRouter(
+#     model="openrouter/free",
+#     temperature=0.3
+# )
+
+# # Step 2: Create a prompt template
+# prompt = ChatPromptTemplate.from_messages([
+#     ("system", "You are an experienced Python developer."),
+#     ("human", "Explain {topic} in simple words with one example.")
+# ])
+
+# # Step 3: Initialize the output parser
+# parser = StrOutputParser()
+
+# # Step 4: Create an LCEL chain
+# chain = prompt | llm | parser
+
+# topics = [
+#     {"topic": "Python decorators"},
+#     {"topic": "FastAPI dependency injection"},
+#     {"topic": "REST API authentication"}
+# ]
+
+# results = chain.batch(topics)
+
+# for topic, result in zip(topics, results):
+#     print("\nTopic:", topic["topic"])
+#     print("-" * 50)
+#     print(result)
+#     print("=" * 60)
+
+#stream
+
+
+# from dotenv import load_dotenv
+
+# from langchain_openrouter import ChatOpenRouter
+# from langchain_core.prompts import PromptTemplate
+# from langchain_core.output_parsers import StrOutputParser
+
+# load_dotenv()
+
+# # 1. Initialize the model
+# llm = ChatOpenRouter(
+#     model="openrouter/free",
+#     temperature=0.3
+# )
+
+# # 2. Create the prompt
+# prompt = PromptTemplate.from_template(
+#     "Explain {topic} in simple words with one practical example."
+# )
+
+# # 3. Create the output parser
+# parser = StrOutputParser()
+
+# # 4. Create the LCEL chain
+# chain = prompt | llm | parser
+
+# # 5. Stream the response
+# for chunk in chain.stream({"topic": "REST API authentication"}):
+#     print(chunk, end="", flush=True)
+
+#ainvoke -> how asynchronous execution helps applications handle multiple requests without blocking while waiting for an LLM response.
+
+import asyncio
+
 from dotenv import load_dotenv
+from langchain_openrouter import ChatOpenRouter
+from langchain_core.prompts import PromptTemplate
+from langchain_core.output_parsers import StrOutputParser
 
 load_dotenv()
 
-# Step 1: Initialize the LLM
+# 1. Initialize the model
 llm = ChatOpenRouter(
     model="openrouter/free",
-    temperature=0.1
+    temperature=0.3
 )
 
-# Step 2: Initialize the JSON parser
-parser = JsonOutputParser()
-
-# Step 3: Create the prompt
-prompt = ChatPromptTemplate.from_messages([
-    (
-        "system",
-        "You are a job classification assistant. "
-        "Return only valid JSON without Markdown code fences."
-    ),
-    (
-        "human",
-        """Analyze this job description:
-
-        {job_description}
-
-        Return a JSON object with these fields:
-        - category
-        - technologies
-        - reason
-
-        {format_instructions}
-        """
-    )
-])
-
-# Step 4: Get formatting instructions from parser
-format_instructions = parser.get_format_instructions()
-
-# Step 5: Generate the final messages
-messages = prompt.format_messages(
-    job_description=(
-        "Looking for a developer with React, Python, "
-        "Django, REST APIs and MySQL experience."
-    ),
-    format_instructions=format_instructions
+# 2. Create prompt
+prompt = PromptTemplate.from_template(
+    "Explain {topic} in simple words with one practical example."
 )
 
-# Step 6: Get response from LLM
-response = llm.invoke(messages)
+# 3. Create parser
+parser = StrOutputParser()
 
-print("Before parsing:")
-print(type(response))
+# 4. Create chain
+chain = prompt | llm | parser
 
-# Step 7: Parse the response
-result = parser.invoke(response)
 
-print("\nAfter parsing:")
-print(type(result))
+# 5. Create asynchronous function
+async def main():
 
-print("\nComplete JSON result:")
-print(result)
+    response = await chain.ainvoke({
+        "topic": "FastAPI dependency injection"
+    })
 
-# Step 8: Access individual fields
-print("\nCategory:", result["category"])
-print("Technologies:", result["technologies"])
-print("Reason:", result["reason"])
+    print(response)
+
+
+# 6. Run asynchronous function
+asyncio.run(main())
