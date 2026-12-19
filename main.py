@@ -636,42 +636,112 @@
 
 #ainvoke -> how asynchronous execution helps applications handle multiple requests without blocking while waiting for an LLM response.
 
-import asyncio
+# import asyncio
+
+# from dotenv import load_dotenv
+# from langchain_openrouter import ChatOpenRouter
+# from langchain_core.prompts import PromptTemplate
+# from langchain_core.output_parsers import StrOutputParser
+
+# load_dotenv()
+
+# # 1. Initialize the model
+# llm = ChatOpenRouter(
+#     model="openrouter/free",
+#     temperature=0.3
+# )
+
+# # 2. Create prompt
+# prompt = PromptTemplate.from_template(
+#     "Explain {topic} in simple words with one practical example."
+# )
+
+# # 3. Create parser
+# parser = StrOutputParser()
+
+# # 4. Create chain
+# chain = prompt | llm | parser
+
+
+# # 5. Create asynchronous function
+# async def main():
+
+#     response = await chain.ainvoke({
+#         "topic": "FastAPI dependency injection"
+#     })
+
+#     print(response)
+
+
+# # 6. Run asynchronous function
+# asyncio.run(main())
+
+#runnabel parallel
 
 from dotenv import load_dotenv
+
 from langchain_openrouter import ChatOpenRouter
 from langchain_core.prompts import PromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+from langchain_core.runnables import RunnableParallel
 
 load_dotenv()
 
-# 1. Initialize the model
+# 1. Initialize model
 llm = ChatOpenRouter(
     model="openrouter/free",
     temperature=0.3
 )
 
-# 2. Create prompt
-prompt = PromptTemplate.from_template(
-    "Explain {topic} in simple words with one practical example."
-)
-
-# 3. Create parser
 parser = StrOutputParser()
 
-# 4. Create chain
-chain = prompt | llm | parser
+# 2. Create three prompts
+skills_prompt = PromptTemplate.from_template(
+    "Extract the technical skills from this resume: {resume}"
+)
 
+experience_prompt = PromptTemplate.from_template(
+    "Summarise the candidate's experience from this resume: {resume}"
+)
 
-# 5. Create asynchronous function
-async def main():
+roles_prompt = PromptTemplate.from_template(
+    "Suggest three suitable job roles based on this resume: {resume}"
+)
 
-    response = await chain.ainvoke({
-        "topic": "FastAPI dependency injection"
-    })
+# 3. Create individual chains
+skills_chain = skills_prompt | llm | parser
 
-    print(response)
+experience_chain = experience_prompt | llm | parser
 
+roles_chain = roles_prompt | llm | parser
 
-# 6. Run asynchronous function
-asyncio.run(main())
+# 4. Create RunnableParallel
+parallel_chain = RunnableParallel(
+    skills=skills_chain,
+    experience=experience_chain,
+    job_roles=roles_chain
+)
+
+# 5. Provide input
+resume_text = """
+I am a Full Stack Developer with 2 years of experience.
+I have worked with Python, React, Django, FastAPI,
+REST APIs, MySQL and JavaScript.
+I have also built AI applications using LangChain,
+RAG, LLMs and ChromaDB.
+"""
+
+# 6. Execute all three chains
+result = parallel_chain.invoke({
+    "resume": resume_text
+})
+
+# 7. Display results
+print("\nTECHNICAL SKILLS")
+print(result["skills"])
+
+print("\nEXPERIENCE SUMMARY")
+print(result["experience"])
+
+print("\nSUGGESTED JOB ROLES")
+print(result["job_roles"])
